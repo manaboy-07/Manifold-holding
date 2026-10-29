@@ -139,9 +139,7 @@ export default function Reach() {
                 <p className="mt-4 max-w-md leading-[1.7] text-black/60">
                   {of.d}
                 </p>
-                <p className="mt-6 text-sm text-black/40">
-                  Office address to be confirmed
-                </p>
+                <p className="mt-6 text-sm text-black/40">{of.address}</p>
               </Reveal>
             ))}
           </div>

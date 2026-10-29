@@ -1,12 +1,10 @@
 "use client";
-
-import { useRef, type HTMLAttributes, type ReactNode } from "react";
+import { useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const IMG = {
@@ -35,33 +33,28 @@ const OFFICES = [
   { city: "Port Harcourt", country: "Nigeria", role: "Regional Office" },
   { city: "Accra", country: "Ghana", role: "Regional Office" },
 ] as const;
+// Publicly supplied group history; avoid invented dates or unverified milestones.
 
-// Original draft history retained. Replace with verified milestones before launch.
 const MILESTONES = [
   {
-    period: "Year TBC",
-    title: "Founding milestone",
-    body: "Placeholder. Describe the founding of the first Manifold business and its original focus on enterprise infrastructure.",
+    period: "1986",
+    title: "A business takes shape",
+    body: "Manifold's story began with book distribution, laying the foundation for a business focused on building long-term relationships and value.",
   },
   {
-    period: "Year TBC",
-    title: "Growth milestone",
-    body: "Placeholder. Describe a significant expansion in capability, client base or partnership with a global technology provider.",
+    period: "Evolution",
+    title: "Moving into enterprise technology",
+    body: "The business developed into a diversified technology group serving enterprise and public-sector organisations.",
   },
   {
-    period: "Year TBC",
-    title: "Regional milestone",
-    body: "Placeholder. Describe the opening of additional offices across Nigeria and Ghana.",
+    period: "Regional reach",
+    title: "Serving organisations across West Africa",
+    body: "Manifold expanded its regional capabilities, with a presence in Nigeria and Ghana and experience across critical technology environments.",
   },
   {
-    period: "Year TBC",
-    title: "Transformation milestone",
-    body: "Placeholder. Describe the establishment of Manifold Enterprise Solutions and the move into cloud, software, security and Data & AI.",
-  },
-  {
-    period: "Year TBC",
-    title: "Group milestone",
-    body: "Placeholder. Describe the formation of Manifold Holdings as the parent of the group’s operating companies.",
+    period: "Today",
+    title: "Specialist capabilities, connected purpose",
+    body: "Manifold Holdings brings together enterprise infrastructure and digital transformation capabilities through its operating businesses.",
   },
 ] as const;
 
@@ -84,23 +77,45 @@ const APPROACH = [
   },
 ] as const;
 
-type Leader = { name: string; title: string; linkedin?: string };
+type Leader = {
+  id: string;
+  company: string;
+  image: string;
+  name: string;
+  title: string;
+  linkedin?: string;
+  bio: string;
+};
 const LEADERS: readonly Leader[] = [
-  { name: "Name to be confirmed", title: "Group Chief Executive Officer" },
   {
-    name: "Name to be confirmed",
-    title: "Managing Director, Manifold Computers Limited",
+    id: "gbemiga-delano",
+    name: "Gbémìga Delanọ",
+    title: "Group Managing Director",
+    company: "Manifold Holdings",
+    image: "/leaders/gmd.jpg",
+    bio: "Gbémìga Delanọ is the Founder and Group Managing Director of Manifold Holdings, a pan-African technology group established in 1986. Under his leadership, Manifold has evolved from a book distribution business into a diversified technology group serving enterprise and public sector clients across Africa. With a focus on people, strategic partnerships, and disciplined execution, he champions sustainable growth, resilient leadership, and the development of enduring, future-ready African businesses.",
   },
   {
-    name: "Name to be confirmed",
-    title: "Managing Director, Manifold Enterprise Solutions",
+    id: "chukwuma-okpaka",
+    name: "Chukwuma Okpaka",
+    company: "Manifold Enterprise Solutions",
+    title: "Chief Executive Officer",
+    bio: "A business and technology leader with over 15 years of experience helping organizations accelerate digital transformation. Chukwuma leads MES's vision of delivering innovative cloud, AI, cybersecurity, and enterprise technology solutions that drive measurable business growth and operational resilience.",
+    image: "/leaders/Mr%20Opaka.jpg",
   },
-  { name: "Name to be confirmed", title: "Group Chief Financial Officer" },
+  {
+    id: "obianuju-nwaobi-onyekwere",
+    name: "Obianuju Nwaobi Onyekwere",
+    title: "Group Chief Financial Officer",
+    company: "Manifold Holdings",
+    image: "/leaders/cfo.jpg",
+    bio: "Obianuju Nwaobi Onyekwere is the Group Chief Financial Officer of Manifold Holdings, overseeing financial strategy, governance, and enterprise performance. With over 15 years of experience across finance, consulting, and technology, she specializes in driving structured, scalable, and sustainable business growth. She is the creator of the S.T.A.B.L.E. and Business Control Systems framework, helping business leaders build financially resilient organizations. She also serves as Deputy Chair of ACCA Women’s Network Nigeria.",
+  },
 ];
 
 const HERO_TITLE = "Built over decades. Evolving for what comes next.";
-
 /* Shared presentation helpers. These forward standard HTML/data attributes. */
+
 function Container({
   className = "",
   ...props
@@ -195,20 +210,24 @@ function ParallaxImage({
   priority?: boolean;
   sizes: string;
 }) {
+  const [imageFailed, setImageFailed] = useState(false);
   return (
     <div
       data-about-parallax
-      className={`relative isolate overflow-hidden ${className}`}
+      className={`relative isolate overflow-hidden bg-neutral-900 ${className}`}
     >
       <div data-about-image className="absolute -inset-[10%]">
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={sizes}
-          priority={priority}
-          className="object-cover"
-        />
+        {!imageFailed && (
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes={sizes}
+            preload={priority}
+            onError={() => setImageFailed(true)}
+            className="object-cover"
+          />
+        )}
       </div>
     </div>
   );
@@ -238,11 +257,10 @@ function CountUp({
     </span>
   );
 }
-
 /* All GSAP work is page-scoped and reverted on unmount and media-query changes. */
+
 function useAboutMotion() {
   const scope = useRef<HTMLDivElement>(null);
-
   useGSAP(
     () => {
       const root = scope.current;
@@ -252,14 +270,12 @@ function useAboutMotion() {
       const media = gsap.matchMedia();
       let disposed = false;
       let refreshFrame = 0;
-
       const refresh = () => {
         cancelAnimationFrame(refreshFrame);
         refreshFrame = requestAnimationFrame(() => {
           if (!disposed) ScrollTrigger.refresh();
         });
       };
-
       media.add(
         "(prefers-reduced-motion: no-preference)",
         () => {
@@ -305,7 +321,6 @@ function useAboutMotion() {
                 0.24,
               );
           }
-
           select<HTMLElement>("[data-about-reveal]").forEach((element) => {
             // SSR content and restored/previously visible content stay readable.
             if (element.getBoundingClientRect().top < window.innerHeight * 0.92)
@@ -320,7 +335,6 @@ function useAboutMotion() {
               scrollTrigger: { trigger: element, start: "top 94%", once: true },
             });
           });
-
           // Timeline: continuous line growth with separately sequenced milestone dots.
           const story = root.querySelector<HTMLElement>("[data-about-story]");
           const storyLine = root.querySelector<HTMLElement>(
@@ -362,7 +376,6 @@ function useAboutMotion() {
               );
             });
           }
-
           const structure = root.querySelector<HTMLElement>(
             "[data-about-structure]",
           );
@@ -412,7 +425,6 @@ function useAboutMotion() {
                 0.5,
               );
           }
-
           select<HTMLElement>("[data-about-rule]").forEach((line) => {
             gsap.from(line, {
               scaleX: 0,
@@ -422,7 +434,6 @@ function useAboutMotion() {
               scrollTrigger: { trigger: line, start: "top 90%", once: true },
             });
           });
-
           const counters = select<HTMLElement>("[data-about-count]");
           counters.forEach((element) => {
             const target = Number(element.dataset.aboutCount);
@@ -444,7 +455,6 @@ function useAboutMotion() {
               },
             });
           });
-
           gsap.fromTo(
             "[data-about-progress]",
             { scaleX: 0 },
@@ -459,7 +469,6 @@ function useAboutMotion() {
               },
             },
           );
-
           // DOM text mutations are restored explicitly when reduced motion changes.
           return () => {
             counters.forEach((element) => {
@@ -469,7 +478,6 @@ function useAboutMotion() {
         },
         root,
       );
-
       // Touch devices retain natural scrolling and static cards.
       media.add(
         "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
@@ -494,7 +502,6 @@ function useAboutMotion() {
               },
             );
           });
-
           select<HTMLElement>("[data-about-tilt]").forEach((card) => {
             // quickTo tweens are created inside this GSAP context, not in listeners.
             gsap.set(card, {
@@ -536,7 +543,6 @@ function useAboutMotion() {
               card.removeEventListener("pointercancel", reset);
             });
           });
-
           // Keep the actual link hit area stationary; move only its inner content.
           select<HTMLElement>("[data-about-magnetic]").forEach((link) => {
             const inner = link.querySelector<HTMLElement>(
@@ -576,7 +582,6 @@ function useAboutMotion() {
         },
         root,
       );
-
       const images = select<HTMLImageElement>("img");
       images.forEach((image) => image.addEventListener("load", refresh));
       const resize =
@@ -588,7 +593,6 @@ function useAboutMotion() {
         if (!disposed) refresh();
       });
       refresh();
-
       return () => {
         disposed = true;
         cancelAnimationFrame(refreshFrame);
@@ -600,14 +604,13 @@ function useAboutMotion() {
     },
     { scope, dependencies: [], revertOnUpdate: true },
   );
-
   return scope;
 }
 
 function PageHero() {
   return (
     <section
-      className="bg-black pb-10 pt-16 text-white sm:pb-14 sm:pt-20 lg:pb-20 lg:pt-24"
+      className="bg-black pb-10 pt-32 text-white sm:pb-14 sm:pt-36 lg:pb-20 lg:pt-44"
       aria-labelledby="about-title"
     >
       <Container>
@@ -717,10 +720,6 @@ function Story() {
               <p className="mt-6 max-w-sm leading-[1.7] text-black/60">
                 The milestones that have shaped Manifold, from its origins in
                 enterprise infrastructure to the group it is today.
-              </p>
-              <p className="mt-8 inline-block border-l-2 border-[#fd018b] pl-3 text-xs text-black/50">
-                Placeholder entries — to be replaced with verified dates and
-                milestones.
               </p>
             </div>
           </div>
@@ -982,71 +981,97 @@ function Experience() {
   );
 }
 
+function LeadershipPortrait({ leader }: { leader: Leader }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const initials = leader.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("");
+  return (
+    <div
+      data-about-tilt
+      className="relative aspect-[4/5] overflow-hidden border border-black/5 bg-[#f0f0ee]"
+    >
+      {imageFailed ? (
+        <div className="grid h-full w-full place-items-center">
+          <span className="text-6xl font-light tracking-[-0.06em] text-black/20">
+            {initials}
+          </span>
+        </div>
+      ) : (
+        <Image
+          src={leader.image}
+          alt={`Portrait of ${leader.name}`}
+          fill
+          sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
+          onError={() => setImageFailed(true)}
+          className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035] motion-reduce:transition-none"
+        />
+      )}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-[#fd018b] transition-transform duration-500 group-hover:scale-x-100 motion-reduce:transition-none"
+      />
+    </div>
+  );
+}
+
 function Leadership() {
   return (
-    <section className="py-24 lg:py-32" aria-labelledby="leadership-title">
+    <section
+      id="leadership"
+      className="bg-white py-24 lg:py-32"
+      aria-labelledby="leadership-title"
+    >
       <Container>
         <div data-about-reveal>
-          <Eyebrow>Leadership</Eyebrow>
+          <Eyebrow>Group leadership</Eyebrow>
           <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-end">
-            <H2 id="leadership-title" className="lg:col-span-6">
+            <H2 id="leadership-title" className="lg:col-span-7">
               The people leading the <M>group.</M>
             </H2>
-            <p className="text-xs text-black/45 lg:col-span-4 lg:col-start-9 lg:text-right">
-              Placeholder profiles — portraits, names and biographies to be
-              supplied.
+            <p className="max-w-md text-sm leading-[1.8] text-black/60 lg:col-span-4 lg:col-start-9 lg:pb-1">
+              Experience, clear accountability, and a shared commitment to
+              building enduring African businesses.
             </p>
           </div>
         </div>
-        <div className="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-x-7 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
           {LEADERS.map((leader, index) => (
             <article
-              key={leader.title}
+              key={leader.id}
               data-about-reveal
-              data-about-delay={index * 0.06}
+              data-about-delay={index * 0.08}
+              className="group flex h-full min-w-0 flex-col"
             >
-              <div
-                data-about-tilt
-                className="grid aspect-[4/5] place-items-center bg-[#ececea]"
-              >
-                <svg
-                  viewBox="0 0 80 80"
-                  className="size-20 text-black/15"
-                  aria-hidden="true"
-                >
-                  <circle cx="40" cy="28" r="14" fill="currentColor" />
-                  <path
-                    d="M12 76c2-16 14-26 28-26s26 10 28 26"
-                    fill="currentColor"
-                  />
-                </svg>
+              <LeadershipPortrait leader={leader} />
+              <div className="flex flex-1 flex-col border-b border-black/15 pb-8 pt-6">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-[#bd0068]">
+                  {leader.company}
+                </p>
+                <h3 className="text-[clamp(1.4rem,2vw,1.85rem)] font-semibold leading-tight tracking-[-0.04em] text-black">
+                  {leader.name}
+                </h3>
+                <p className="mt-2 text-sm font-medium text-[#bd0068]">
+                  {leader.title}
+                </p>
+                <p className="mt-5 text-sm leading-[1.8] text-black/65 sm:text-[15px]">
+                  {leader.bio}
+                </p>
+                {leader.linkedin && (
+                  <a
+                    href={leader.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-auto inline-flex min-h-11 w-fit items-center gap-2 pt-5 text-sm font-semibold text-black underline decoration-black/30 underline-offset-4 transition-colors hover:text-[#bd0068]"
+                  >
+                    View LinkedIn profile <Arrow className="size-4" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                )}
               </div>
-              <h3 className="mt-5 text-lg font-semibold tracking-tight">
-                {leader.name}
-              </h3>
-              <p className="mt-1 text-sm text-[#fd018b]">{leader.title}</p>
-              <p className="mt-3 text-sm leading-[1.65] text-black/55">
-                A short professional profile summarising experience, areas of
-                responsibility and prior leadership roles.
-              </p>
-              {leader.linkedin ? (
-                <a
-                  href={leader.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-black underline decoration-black/20 underline-offset-4 hover:decoration-[#fd018b]"
-                >
-                  LinkedIn<span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              ) : (
-                <span
-                  aria-disabled="true"
-                  title="LinkedIn profile to be supplied"
-                  className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-black underline decoration-black/20 underline-offset-4"
-                >
-                  LinkedIn
-                </span>
-              )}
             </article>
           ))}
         </div>
@@ -1146,9 +1171,12 @@ function ClosingBand() {
 
 export default function AboutPage() {
   const scope = useAboutMotion();
-
   return (
-    <div ref={scope} className="manifold-about min-w-0 bg-white text-black">
+    <div
+      ref={scope}
+      data-motion-owner="about"
+      className="manifold-about min-w-0 bg-white text-black"
+    >
       <PageHero />
       <WhoWeAre />
       <Story />

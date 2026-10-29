@@ -52,6 +52,7 @@ interface CompanyItem {
   img: string;
   img2: string;
   role: string;
+  visit: string;
   summary: string;
   image: string;
   caps: { icon: LucideIcon; t: string; d: string }[];
@@ -64,6 +65,7 @@ const COMPANIES = {
     short: "Manifold Computers",
     to: "/subsidiaries/manifold-computers",
     image: "/logos/mcl-logo.png",
+    visit: "web link coming soon",
     img: IMG.mcl,
     img2: IMG.mclAlt,
     role: "Enterprise technology foundations",
@@ -106,10 +108,11 @@ const COMPANIES = {
     code: "MES",
     name: "Manifold Enterprise Solutions",
     short: "Manifold Enterprise Solutions",
-    to: "/subsidiaries/manifold-enterprise-solutions",
+    to: "https://manifoldenterprisesolutions.com/",
     image: "/logos/meslogo.png",
     img: IMG.mes,
     img2: IMG.city,
+    visit: "https://manifoldenterprisesolutions.com/",
     role: "Digital transformation and modernisation",
     summary:
       "Manifold Enterprise Solutions helps organisations modernise how they operate through cloud, software, cybersecurity, automation, Data & AI and productivity technologies — with a focus on optimisation and measurable business outcomes.",
